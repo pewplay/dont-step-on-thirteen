@@ -1,56 +1,91 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171136">
   <title>Don't Step on Thirteen</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game" aria-label="Don't Step on Thirteen game board"></canvas>
+  <main id="app">
+    <section id="play" class="hidden" aria-label="Don't Step on Thirteen play area">
+      <header id="head">
+        <div class="stat"><span class="stat-label">Stars</span><span id="stat-stars" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
+        <div class="stat best-stat"><span class="stat-label">Best</span><span id="stat-best" class="stat-value">0</span></div>
+        <div class="stat"><span class="stat-label">Level</span><span id="stat-level" class="stat-value">1</span></div>
+        <div class="stat hull-stat"><span class="stat-label">Hull</span><span id="stat-hull" class="stat-value" aria-label="Hull hearts">♥♥♥</span></div>
+        <div id="energy-wrap" aria-hidden="true"><span class="stat-label">Energy</span><div id="energy-track"><div id="energy-bar"></div></div></div>
+        <div class="topbar">
+          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+          </button>
+          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-end" class="pp-iconbtn" type="button" aria-label="End game">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.6" y="4" width="2.8" height="16" rx="1.4" transform="rotate(45 12 12)"/><rect x="10.6" y="4" width="2.8" height="16" rx="1.4" transform="rotate(-45 12 12)"/></svg>
+          </button>
+        </div>
+      </header>
 
-  <div class="corner">
-    <button id="pause-btn" class="icon-btn hidden" type="button" aria-label="Pause">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-    </button>
-    <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute sound">
-      <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-      <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-
-  <div id="menu" class="overlay">
-    <div class="panel">
-      <h1>Don't Step on <span class="thirteen">Thirteen</span></h1>
-      <p>Fly your ship across the grid and grab the golden stars. Every few seconds the numbers slide along&nbsp;— if the row and column numbers of your tile add up to <b class="red">13</b>, the cannons fire!</p>
-      <p class="keys desktop-only">Arrows / WASD move · Space boost · Shift shield</p>
-      <p class="keys touch-only">Drag anywhere to fly · BOOST and SHIELD buttons</p>
-      <button id="play-btn" class="big-btn" type="button">Play</button>
-      <p class="small">Best: <span id="menu-best">0</span> stars</p>
-    </div>
-  </div>
-
-  <div id="over" class="overlay hidden">
-    <div class="panel">
-      <h2>Blasted!</h2>
-      <p id="record" class="record hidden">New record!</p>
-      <div class="stats">
-        <div><span id="final-score">0</span><small>stars</small></div>
-        <div><span id="final-level">1</span><small>level</small></div>
-        <div><span id="final-best">0</span><small>best</small></div>
+      <div id="stage">
+        <canvas id="game" role="img" aria-label="Number grid: fly the ship to the stars, but never sit on a tile whose row and column numbers add up to thirteen"></canvas>
+        <div id="banner" aria-hidden="true"></div>
+        <div id="touch-btns">
+          <button id="btn-shield" type="button" aria-label="Hold to raise the shield">Shield</button>
+          <button id="btn-boost" type="button" aria-label="Hold to boost">Boost</button>
+        </div>
       </div>
-      <button id="again-btn" class="big-btn" type="button">Play again</button>
-      <p class="small desktop-only">or press Enter</p>
-    </div>
-  </div>
+      <p id="hint">Fly with <strong>arrows / WASD</strong> or <strong>drag</strong>. Row + column = <strong>13</strong> is deadly — dashed tiles show where the thirteens land next. <strong>Space</strong> boost, <strong>Shift</strong> shield.</p>
+      <p id="live" class="sr-only" aria-live="polite"></p>
+    </section>
 
-  <div id="pause" class="overlay hidden">
-    <div class="panel">
-      <h2>Paused</h2>
-      <button id="resume-btn" class="big-btn" type="button">Resume</button>
-    </div>
-  </div>
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><g fill="#352a6e"><rect x="8" y="14" width="11" height="11" rx="2"/><rect x="21" y="14" width="11" height="11" rx="2"/><rect x="34" y="14" width="11" height="11" rx="2"/><rect x="8" y="27" width="11" height="11" rx="2"/><rect x="34" y="27" width="11" height="11" rx="2"/></g><rect x="21" y="27" width="11" height="11" rx="2" fill="#ff5a4e"/><path d="M23.5 29.5 29.5 35.5M29.5 29.5 23.5 35.5" stroke="#fff4ec" stroke-width="2.2" stroke-linecap="round"/><path d="M13.5 40.5 16 34l2.5 6.5L13.5 38z" fill="#4cc9c0"/><path d="M39.5 7.5l1.2 2.8 3 .3-2.2 2 .6 3-2.6-1.5-2.6 1.5.6-3-2.2-2 3-.3z" fill="#ffd166"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Don't Step on Thirteen</h1>
+            <p class="pp-start-lead">A lucky little ship, an unlucky number. Sweep up the stars on a grid that keeps renumbering itself — and never be standing where the row and column add up to thirteen.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 100" aria-hidden="true"><rect width="480" height="100" fill="#241a52"/><g transform="translate(80,5)"><g font-family="inherit" font-size="13" font-weight="800" text-anchor="middle"><circle cx="70" cy="16" r="11" fill="#352a6e"/><text x="70" y="21" fill="#fff4ec">6</text><circle cx="118" cy="16" r="11" fill="#ff5a4e"/><text x="118" y="21" fill="#fff4ec">7</text><circle cx="166" cy="16" r="11" fill="#352a6e"/><text x="166" y="21" fill="#fff4ec">4</text><circle cx="214" cy="16" r="11" fill="#352a6e"/><text x="214" y="21" fill="#fff4ec">9</text><circle cx="30" cy="48" r="11" fill="#352a6e"/><text x="30" y="53" fill="#fff4ec">5</text><circle cx="30" cy="76" r="11" fill="#ff5a4e"/><text x="30" y="81" fill="#fff4ec">6</text></g><g fill="#2e2a63"><rect x="48" y="32" width="44" height="30" rx="4"/><rect x="144" y="32" width="44" height="30" rx="4"/><rect x="192" y="32" width="44" height="30" rx="4"/><rect x="48" y="64" width="44" height="22" rx="4"/><rect x="144" y="64" width="44" height="22" rx="4"/><rect x="192" y="64" width="44" height="22" rx="4"/></g><rect x="96" y="32" width="44" height="30" rx="4" fill="#ff5a4e"/><path d="M104 38l28 18M132 38l-28 18" stroke="#fff4ec" stroke-width="3" stroke-linecap="round"/><rect x="96" y="64" width="44" height="22" rx="4" fill="#7a2430"/><path d="M104 68l28 14M132 68l-28 14" stroke="#ffb3ab" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/><path d="M262 52l14-26 4 30-9-7z" fill="#4cc9c0"/><circle cx="276" cy="44" r="4" fill="#fff4ec"/><path d="M252 72c10 4 22 2 30-6" stroke="#ffd166" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="1 7"/></g></svg>
+            <h2 class="pp-mode-title">Thirteen is the only trap</h2>
+            <p class="pp-mode-text">Every tile is worth its <strong>row number plus its column number</strong>. Collect the golden stars, but a tile that adds up to <strong>13</strong> — marked with a red cross — will blast your ship. Every few seconds the beacon numbers slide along and new ones roll in, so safe tiles turn deadly: <strong>dashed crosses</strong> preview where the next thirteens will land. Boost and shield share one energy bar.</p>
+            <div class="pp-seg" role="group" aria-label="Mode">
+              <button type="button" data-mode="calm">Calm orbit</button>
+              <button type="button" data-mode="classic">Classic</button>
+              <button type="button" data-mode="rush">Rush</button>
+            </div>
+            <button id="btn-play" class="pp-btn primary" type="button">Launch</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
 
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241a52"/><g fill="#352a6e"><rect x="8" y="14" width="11" height="11" rx="2"/><rect x="21" y="14" width="11" height="11" rx="2"/><rect x="34" y="14" width="11" height="11" rx="2"/><rect x="8" y="27" width="11" height="11" rx="2"/><rect x="34" y="27" width="11" height="11" rx="2"/></g><rect x="21" y="27" width="11" height="11" rx="2" fill="#ff5a4e"/><path d="M23.5 29.5 29.5 35.5M29.5 29.5 23.5 35.5" stroke="#fff4ec" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Don't Step on Thirteen</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart</button>
+          <button id="ov-tertiary" class="pp-btn" type="button">Main menu</button>
+        </div>
+      </div>
+    </div>
+  </main>
   <script src="game.js"></script>
 </body>
 </html>

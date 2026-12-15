@@ -1,34 +1,86 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Don't Step on Thirteen",
-  "description": "Pilot a starship across a shifting number grid and grab stars, but never stop where row and column add up to 13. Free in your browser.",
-  "about": "Don't Step on Thirteen is a quick-thinking arcade puzzle set on a cosmic grid. Numbered cannons line the top and the left side of the board, and every tile is worth its row number plus its column number. Fly your little starship to the golden stars, but if the tile under you adds up to 13, the cannons fire and your ship is blasted.\n\nThe twist is that the numbers never sit still: every few seconds they slide along and a new number loads into the spare cannon, so safe tiles turn deadly without warning. Red cannons and flashing tiles show where the thirteens are, a short boost gets you out of trouble, and a shield lets you ride out one bad shift. Every five stars the level goes up, the grid changes colour and the numbers move faster.\n\nOriginally created by daivan and Håkan Einarsson for js13kGames 2024.",
-  "howToPlay": "Fly your ship onto the golden stars to collect them. Every tile's value is its row number plus its column number, and touching a tile that adds up to 13 gets you blasted. The numbers slide along every few seconds, so keep an eye on the red cannons and the spare cannon that shows the next number. Boost and shield both use your energy bar, which refills while you cruise.",
+  "description": "Pilot a little ship over a renumbering grid, sweep up the stars, and never sit where row plus column makes thirteen. Free in your browser.",
+  "about": "Don't Step on Thirteen is a quick-thinking arcade puzzle on a cosmic number grid. Beacon numbers line the top and the left of the board, and every tile is worth its row number plus its column number. Fly your little ship onto the golden stars to collect them — but if the tile under you adds up to 13, marked with a red cross, your ship is blasted.\n\nThe catch is that the numbers will not sit still. Every few seconds they slide along and fresh numbers roll in from the dashed gold beacons, so a safe tile can turn deadly under you. Dashed crosses preview exactly where the next thirteens will land, a badge over your ship always shows your current total, and boost and shield share one energy bar for escapes and emergencies. Every five stars the level rises, the grid changes colour and the numbers slide faster; every fifth star is a nova worth triple points and a full energy refill.\n\nPlay Calm orbit with slower shifts and three hull hearts, Classic where one thirteen ends the flight, or Rush for faster numbers and half-again scoring. Your best score in each mode is saved on this device.",
+  "howToPlay": "Pick Calm orbit, Classic or Rush and press Launch. Fly with the arrow keys, WASD or by dragging, and land on the golden stars. Every tile is worth its row beacon plus its column beacon, and sitting on a total of 13 — a red tile with a cross — blasts your ship. The numbers slide every few seconds: watch the countdown ring, the dashed gold beacons for the incoming numbers and the dashed crosses that preview the next thirteens. Hold Space to boost or Shift to raise the shield; both drain the energy bar, which refills while you cruise and with every star.",
   "controls": [
-    { "input": "Arrow keys / WASD", "action": "Fly the ship" },
-    { "input": "Space", "action": "Toggle boost" },
-    { "input": "Shift / C", "action": "Raise the shield" },
-    { "input": "Drag anywhere", "action": "Fly the ship on touch screens" },
-    { "input": "On-screen buttons", "action": "Boost and shield on touch screens" }
+    {
+      "input": "Arrow keys / WASD",
+      "action": "Fly the ship"
+    },
+    {
+      "input": "Drag anywhere",
+      "action": "Fly the ship on touch screens"
+    },
+    {
+      "input": "Space (hold)",
+      "action": "Boost"
+    },
+    {
+      "input": "Shift / C (hold)",
+      "action": "Raise the shield"
+    },
+    {
+      "input": "On-screen buttons",
+      "action": "Boost and shield on touch screens"
+    },
+    {
+      "input": "Pause button / P / Esc",
+      "action": "Pause or resume"
+    },
+    {
+      "input": "M",
+      "action": "Mute or unmute"
+    }
   ],
   "tips": [
-    "A red cannon means its row or column holds a thirteen, so follow the red lines to find the danger.",
-    "Watch the spare cannons: when their windows glow, the numbers are about to slide one step toward the corner.",
-    "Save a full energy bar for the shield when you are stuck between thirteens right before a shift.",
-    "Boost burns energy fast, so switch it off again once you have reached safety."
+    "The badge over your ship is your current total: amber means 12 or 14, one slide away from trouble.",
+    "Dashed crosses are next shift's thirteens — plan your escape before the countdown ring runs out.",
+    "A beacon with a warning triangle has a thirteen somewhere in its row or column.",
+    "Grabbing a star next to a thirteen pays a close-call bonus, if you dare.",
+    "Save a full energy bar for the shield when the dashed crosses box you in.",
+    "Boost burns energy fast, so let go as soon as you reach a safe tile."
   ],
   "faq": [
-    { "question": "Is Don't Step on Thirteen free to play?", "answer": "Yes. It is completely free and runs in your browser, with no download or sign-up." },
-    { "question": "Can I play it on a phone or tablet?", "answer": "Yes. Drag anywhere to steer and use the on-screen Boost and Shield buttons; it works in both portrait and landscape." },
-    { "question": "How do I know which tiles are dangerous?", "answer": "Add the number on the tile's row cannon to the number on its column cannon. Red cannons and red flashing tiles mark the thirteens right after every shift." }
+    {
+      "question": "Is Don't Step on Thirteen free to play?",
+      "answer": "Yes. It is completely free and runs in your browser, with no download or sign-up."
+    },
+    {
+      "question": "What are the three modes?",
+      "answer": "Calm orbit slides the numbers slowly and gives your ship three hull hearts. Classic is the one-mistake flight: a single thirteen ends it. Rush slides the numbers faster but every point counts half as much again."
+    },
+    {
+      "question": "How do I know which tiles are dangerous?",
+      "answer": "Add the tile's row beacon to its column beacon. Thirteens are red tiles with a white cross, every tile shows its total in the corner, and dashed crosses preview where the thirteens will be after the next shift."
+    },
+    {
+      "question": "Can I play if I am colour-blind?",
+      "answer": "Yes. Dangerous tiles carry a cross (dashed for the next shift), risky beacons carry a warning triangle, and every tile and your ship badge show the actual number, so colour is never the only clue."
+    },
+    {
+      "question": "Does it work on phones and tablets?",
+      "answer": "Yes. Drag anywhere to steer and hold the on-screen Boost and Shield buttons; it works in portrait and landscape, pauses if you switch apps, and your best scores are saved on the device."
+    }
   ],
   "category": "Arcade",
-  "tags": ["numbers", "math", "space", "arcade", "reflex", "js13k"],
-  "author": "daivan & Håkan Einarsson",
+  "tags": [
+    "numbers",
+    "math",
+    "space",
+    "arcade",
+    "reflex",
+    "colorblind friendly"
+  ],
+  "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
   "cover": "cover.png",
-  "screenshots": ["screenshots/1.png", "screenshots/2.png", "screenshots/3.png"],
-  "added": "2026-09-28",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
   "draft": false
 }
