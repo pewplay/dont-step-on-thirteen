@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Don't Step on Thirteen",
   "description": "Pilot a little ship over a renumbering grid, sweep up the stars, and never sit where row plus column makes thirteen. Free in your browser.",
-  "about": "Don't Step on Thirteen is a quick-thinking arcade puzzle on a cosmic number grid. Beacon numbers line the top and the left of the board, and every tile is worth its row number plus its column number. Fly your little ship onto the golden stars to collect them — but if the tile under you adds up to 13, marked with a red cross, your ship is blasted.\n\nThe catch is that the numbers will not sit still. Every few seconds they slide along and fresh numbers roll in from the dashed gold beacons, so a safe tile can turn deadly under you. Dashed crosses preview exactly where the next thirteens will land, a badge over your ship always shows your current total, and boost and shield share one energy bar for escapes and emergencies. Every five stars the level rises, the grid changes colour and the numbers slide faster; every fifth star is a nova worth triple points and a full energy refill.\n\nPlay Calm orbit with slower shifts and three hull hearts, Classic where one thirteen ends the flight, or Rush for faster numbers and half-again scoring. Your best score in each mode is saved on this device.",
-  "howToPlay": "Pick Calm orbit, Classic or Rush and press Launch. Fly with the arrow keys, WASD or by dragging, and land on the golden stars. Every tile is worth its row beacon plus its column beacon, and sitting on a total of 13 — a red tile with a cross — blasts your ship. The numbers slide every few seconds: watch the countdown ring, the dashed gold beacons for the incoming numbers and the dashed crosses that preview the next thirteens. Hold Space to boost or Shift to raise the shield; both drain the energy bar, which refills while you cruise and with every star.",
+  "about": "Don't Step on Thirteen is a quick-thinking arcade puzzle on a brass-and-teal star-chart grid. Beacon numbers line the top and the left of the board, and every tile is worth its row number plus its column number. Fly your little ship onto the golden stars to collect them — but if the tile under you adds up to 13, marked with a red cross, your ship is blasted.\n\nThe catch is that the numbers will not sit still. Every few seconds they slide along and fresh numbers roll in from the dashed gold beacons, so a safe tile can turn deadly under you. Dashed crosses preview exactly where the next thirteens will land, a badge over your ship always shows your current total, and boost and shield share one energy bar for escapes and emergencies. Every five stars the level rises, the grid changes colour and the numbers slide faster; every fifth star is a nova worth triple points and a full energy refill.\n\nPlay Calm orbit with slower shifts and three hull hearts, Classic where one thirteen ends the flight, or Rush for faster numbers and half-again scoring. Your best score in each mode is saved on this device.",
+  "howToPlay": "Pick Calm orbit, Classic or Rush and press Launch. Fly with the arrow keys, WASD or by dragging anywhere, and land on the golden stars. Every tile is worth its row beacon plus its column beacon, and sitting on a total of 13 — a red tile with a cross — blasts your ship. The numbers slide every few seconds: watch the countdown ring, the dashed gold beacons for the incoming numbers and the dashed crosses that preview the next thirteens. Hold Space to boost or Shift to raise the shield; both drain the energy bar along the bottom, which refills while you cruise and with every star. On touch screens, drag to steer and hold the round BOOST and SHIELD buttons. The red button top-right switches fullscreen on and off.",
   "controls": [
     {
       "input": "Arrow keys / WASD",
@@ -11,7 +11,7 @@
     },
     {
       "input": "Drag anywhere",
-      "action": "Fly the ship on touch screens"
+      "action": "Fly the ship (mouse or touch)"
     },
     {
       "input": "Space (hold)",
@@ -22,12 +22,16 @@
       "action": "Raise the shield"
     },
     {
-      "input": "On-screen buttons",
+      "input": "BOOST / SHIELD buttons (hold)",
       "action": "Boost and shield on touch screens"
     },
     {
+      "input": "Red button (top-right)",
+      "action": "Enter or leave fullscreen"
+    },
+    {
       "input": "Pause button / P / Esc",
-      "action": "Pause or resume"
+      "action": "Pause or resume (Esc leaves fullscreen first)"
     },
     {
       "input": "M",
@@ -61,7 +65,7 @@
     },
     {
       "question": "Does it work on phones and tablets?",
-      "answer": "Yes. Drag anywhere to steer and hold the on-screen Boost and Shield buttons; it works in portrait and landscape, pauses if you switch apps, and your best scores are saved on the device."
+      "answer": "Yes. Drag anywhere to steer and hold the round BOOST and SHIELD buttons; it works in portrait and landscape, pauses if you switch apps, and your best scores are saved on the device."
     }
   ],
   "category": "Arcade",

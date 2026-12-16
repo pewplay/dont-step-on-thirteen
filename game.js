@@ -1,8 +1,11 @@
 /* Don't Step on Thirteen — PewPlay original.
-   Fly a little ship over a number grid, collect stars, and never sit on a
-   tile whose row number plus column number adds up to 13. The beacon
-   numbers slide along every few seconds; dashed crosses preview where the
-   next thirteens will land. Graphics and sounds are generated in code. */
+   Fly a little ship over a brass-and-teal star-chart grid, collect stars,
+   and never sit on a tile whose row number plus column number adds up to
+   13. The beacon numbers slide along every few seconds; dashed crosses
+   preview where the next thirteens will land. Graphics and sounds are
+   generated in code. Zero-bar HUD: mode panel top-left, big scoreboard
+   top-centre, red fullscreen + pause/sound/end top-right (fullscreen also
+   in the menu), energy bottom-centre, ghost BOOST/SHIELD on touch. */
 (function () {
   'use strict';
 
@@ -24,6 +27,7 @@
     record: $('record'), live: $('live'),
     ovTitle: $('ov-title'), ovText: $('ov-text'),
     ovPrimary: $('ov-primary'), ovSecondary: $('ov-secondary'), ovTertiary: $('ov-tertiary'),
+    modeName: $('hud-mode-name'), btnPause: $('btn-pause'), btnEnd: $('btn-end'), btnFs: $('btn-fullscreen'),
     btnSound: $('btn-sound'), btnBoost: $('btn-boost'), btnShield: $('btn-shield')
   };
 
@@ -171,6 +175,8 @@
     els.start.classList.add('hidden');
     els.overlay.classList.add('hidden');
     els.play.classList.remove('hidden');
+    els.btnPause.classList.remove('hidden');
+    els.btnEnd.classList.remove('hidden');
     paused = false; running = true;
     resize(); updateHud();
     announce(MODES[mode].label + ' started. Collect stars, avoid tiles that add up to thirteen.');
@@ -196,6 +202,8 @@
     els.ovSecondary.textContent = 'Main menu';
     els.ovTertiary.classList.add('hidden');
     els.overlay.classList.remove('hidden');
+    els.btnPause.classList.add('hidden');
+    els.btnEnd.classList.add('hidden');
     els.ovPrimary.focus();
     announce('Game over. ' + els.ovText.textContent);
     updateHud();
@@ -205,6 +213,8 @@
     running = false; paused = false; G = null;
     els.overlay.classList.add('hidden');
     els.play.classList.add('hidden');
+    els.btnPause.classList.add('hidden');
+    els.btnEnd.classList.add('hidden');
     els.start.classList.remove('hidden');
     syncModeButtons(); updateRecord();
   }
@@ -255,7 +265,7 @@
     if (closeCall) pts += Math.round(50 * MODES[mode].mult);
     G.score += pts;
     G.energy = Math.min(100, G.energy + (star.nova ? 100 : 18));
-    addFloater(star.c + 0.5, star.r + 0.5, '+' + pts + (closeCall ? ' close call!' : ''), star.nova ? '#ffd166' : '#fff4ec');
+    addFloater(star.c + 0.5, star.r + 0.5, '+' + pts + (closeCall ? ' close call!' : ''), star.nova ? '#ffd166' : '#fff6e3');
     burst(star.c + 0.5, star.r + 0.5, star.nova ? '#ffd166' : '#ffe9a8', star.nova ? 26 : 14);
     if (star.nova) sfx.nova(); else sfx.star(G.chain);
     announce('Star ' + G.stars + ' collected, score ' + G.score + (closeCall ? ', close call bonus' : '') + '.');
@@ -391,22 +401,28 @@
     canvas.height = Math.round(rect.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     view.w = rect.width; view.h = rect.height;
-    // grid plus a beacon strip on top and left, plus room for "next" chips
-    var cell = Math.min((rect.width - 24) / (COLS + 0.85), (rect.height - 24) / (ROWS + 0.85));
+    // grid plus a beacon strip on top and left, plus room for "next" chips,
+    // kept clear of the mode panel / scoreboard above and the energy below
+    var topInset = rect.width <= 640 ? 162 : (rect.height <= 520 ? 88 : 124);
+    var botInset = rect.height <= 520 ? 60 : 84;
+    var availH = Math.max(120, rect.height - topInset - botInset);
+    var cell = Math.min((rect.width - 16) / (COLS + 1.35), availH / (ROWS + 0.85)); // + room for the incoming beacon
     view.cell = cell;
     view.beacon = cell * 0.72;
-    view.ox = (rect.width - (COLS * cell + view.beacon)) / 2 + view.beacon;
-    view.oy = (rect.height - (ROWS * cell + view.beacon)) / 2 + view.beacon;
+    // centre the whole span, incoming beacon included, so nothing clips
+    var span = COLS * cell + view.beacon * 1.81;
+    view.ox = Math.max(6, (rect.width - span) / 2) + view.beacon * 0.97;
+    view.oy = topInset + (availH - (ROWS * cell + view.beacon)) / 2 + view.beacon;
   }
   function isDark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
-  var HUES = [258, 210, 168, 24, 330, 282, 196, 140];
+  var HUES = [168, 196, 140, 38, 16, 210, 122, 52]; // teal, sky, green, gold, coral…
   function palette() {
     var hue = HUES[(G ? G.level - 1 : 0) % HUES.length];
     if (isDark()) return {
-      bg0: 'hsl(' + hue + ',55%,10%)', bg1: 'hsl(' + hue + ',60%,17%)',
-      tileA: 'hsl(' + hue + ',38%,22%)', tileB: 'hsl(' + hue + ',38%,26%)',
+      bg0: 'hsl(' + hue + ',58%,8%)', bg1: 'hsl(' + hue + ',55%,16%)',
+      tileA: 'hsl(' + hue + ',36%,21%)', tileB: 'hsl(' + hue + ',36%,25%)',
       line: 'hsla(' + hue + ',60%,80%,.14)', beacon: 'hsl(' + hue + ',42%,30%)',
-      beaconText: '#fff4ec', sum: 'hsla(0,0%,100%,.34)'
+      beaconText: '#fff6e3', sum: 'hsla(45,90%,88%,.4)'
     };
     return {
       bg0: 'hsl(' + hue + ',70%,92%)', bg1: 'hsl(' + hue + ',75%,86%)',
@@ -435,6 +451,57 @@
     ctx.closePath();
   }
 
+  /* fixed starfield (fractions of the screen) + a couple of constellations */
+  var SKY = [];
+  (function () {
+    var seed = 20261216;
+    function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+    for (var i = 0; i < 110; i++) SKY.push({ x: rnd(), y: rnd(), r: 0.7 + rnd() * 1.5, tw: rnd() * 6.28 });
+  })();
+  function drawSky() {
+    var dark = isDark(), i, st;
+    if (dark) { // aurora ribbons drifting over the chart
+      for (i = 0; i < 2; i++) {
+        ctx.beginPath();
+        var baseY = view.h * (0.1 + i * 0.09), amp = view.h * 0.05;
+        ctx.moveTo(-20, baseY + Math.sin(G.time * 0.24 + i * 2) * amp * 0.4);
+        for (var x = 0; x <= view.w + 40; x += 40)
+          ctx.lineTo(x, baseY + Math.sin(x / view.w * 4.2 + G.time * (reduced ? 0 : 0.24) + i * 2) * amp);
+        ctx.lineTo(view.w + 20, -30); ctx.lineTo(-20, -30); ctx.closePath();
+        ctx.fillStyle = i ? 'rgba(76,201,192,.07)' : 'rgba(120,230,190,.10)';
+        ctx.fill();
+      }
+      // crescent moon, low on the left, clear of the grid on wide screens
+      var mx = view.w * 0.055, my = view.h * 0.8, mr = Math.min(34, view.w * 0.035 + 10);
+      ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,230,170,.9)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(mx + mr * 0.45, my - mr * 0.25, mr * 0.85, 0, Math.PI * 2);
+      ctx.fillStyle = palBg(); ctx.fill();
+    }
+    for (i = 0; i < SKY.length; i++) {
+      st = SKY[i];
+      var a = dark ? 0.35 + 0.4 * (0.5 + 0.5 * Math.sin(G.time * 1.4 + st.tw)) : 0.18;
+      ctx.beginPath();
+      ctx.arc(st.x * view.w, st.y * view.h, st.r, 0, Math.PI * 2);
+      ctx.fillStyle = dark ? 'rgba(255,246,227,' + a.toFixed(3) + ')' : 'rgba(23,58,51,' + a + ')';
+      ctx.fill();
+    }
+    if (dark) { // one faint constellation, top-right of the chart
+      var pts = [[0.86, 0.3], [0.9, 0.38], [0.93, 0.33], [0.955, 0.42], [0.975, 0.36]];
+      ctx.beginPath();
+      pts.forEach(function (q, j) {
+        if (j === 0) ctx.moveTo(q[0] * view.w, q[1] * view.h);
+        else ctx.lineTo(q[0] * view.w, q[1] * view.h);
+      });
+      ctx.strokeStyle = 'rgba(255,209,102,.28)'; ctx.lineWidth = 1; ctx.stroke();
+      pts.forEach(function (q) {
+        ctx.beginPath(); ctx.arc(q[0] * view.w, q[1] * view.h, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,209,102,.85)'; ctx.fill();
+      });
+    }
+  }
+  function palBg() { return palette().bg0; }
+
   function draw() {
     if (!G) return;
     var pal = palette(), cell = view.cell, ox = view.ox, oy = view.oy;
@@ -442,6 +509,7 @@
     grad.addColorStop(0, pal.bg1); grad.addColorStop(1, pal.bg0);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, view.w, view.h);
+    drawSky();
 
     ctx.save();
     if (G.shake > 0) {
@@ -460,6 +528,11 @@
       ctx.fillStyle = hazard ? '#c93a30' : ((c + r) % 2 ? pal.tileA : pal.tileB);
       roundRect(x + 2, y + 2, cell - 4, cell - 4, Math.min(10, cell * 0.16));
       ctx.fill();
+      if (!hazard && cell > 34) { // engraved inner edge, like a chart plaque
+        ctx.strokeStyle = pal.line; ctx.lineWidth = 1;
+        roundRect(x + cell * 0.09, y + cell * 0.09, cell * 0.82, cell * 0.82, Math.min(7, cell * 0.11));
+        ctx.stroke();
+      }
       if (hazard) {
         var pulse = reduced ? 0 : Math.sin(G.time * 6) * 0.08;
         ctx.strokeStyle = 'rgba(255,244,236,' + (0.85 + pulse) + ')';
@@ -514,6 +587,7 @@
       ctx.arc(cx, cy, rad, 0, Math.PI * 2);
       ctx.fillStyle = danger ? '#c93a30' : pal.beacon;
       ctx.fill();
+      ctx.strokeStyle = 'rgba(255,209,102,.75)'; ctx.lineWidth = 1.6; ctx.stroke();
       if (isNext) {
         ctx.strokeStyle = '#ffd166';
         ctx.lineWidth = 2.5;
@@ -522,7 +596,7 @@
         ctx.setLineDash([]);
       }
       if (danger) { // triangle marker: colour is never the only clue
-        ctx.fillStyle = '#fff4ec';
+        ctx.fillStyle = '#fff6e3';
         ctx.beginPath();
         ctx.moveTo(cx, cy - rad - 7);
         ctx.lineTo(cx - 6, cy - rad - 17);
@@ -554,7 +628,7 @@
     ctx.arc(ccx, ccy, crad, -Math.PI / 2, -Math.PI / 2 + frac * Math.PI * 2);
     ctx.strokeStyle = G.shiftIn <= 1.25 ? '#ff5a4e' : '#4cc9c0';
     ctx.lineCap = 'round'; ctx.stroke();
-    ctx.fillStyle = isDark() ? '#fff4ec' : '#2b2350';
+    ctx.fillStyle = isDark() ? '#fff6e3' : '#173a33';
     ctx.font = '800 ' + Math.max(10, crad * 0.95) + 'px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(String(Math.ceil(G.shiftIn)), ccx, ccy + 1);
@@ -605,10 +679,10 @@
       ctx.fill();
       ctx.beginPath(); // window
       ctx.arc(0, -s * 0.22, s * 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = '#fff4ec'; ctx.fill();
+      ctx.fillStyle = '#fff6e3'; ctx.fill();
       ctx.beginPath();
       ctx.arc(0, -s * 0.22, s * 0.17, 0, Math.PI * 2);
-      ctx.fillStyle = '#2b2350'; ctx.fill();
+      ctx.fillStyle = '#173a33'; ctx.fill();
       ctx.restore();
 
       /* current-sum badge above the ship */
@@ -618,10 +692,10 @@
       var tw = ctx.measureText(label).width + 16;
       var bx = Math.max(4, Math.min(view.w - tw - 4, shx - tw / 2));
       var by = Math.max(4, shy - cell * 0.85);
-      ctx.fillStyle = cur === 13 ? '#c93a30' : (cur === 12 || cur === 14) ? '#e08a00' : (isDark() ? 'rgba(20,16,48,.85)' : 'rgba(255,255,255,.9)');
+      ctx.fillStyle = cur === 13 ? '#c93a30' : (cur === 12 || cur === 14) ? '#e08a00' : (isDark() ? 'rgba(7,44,38,.88)' : 'rgba(255,246,227,.92)');
       roundRect(bx, by, tw, Math.max(20, cell * 0.38), Math.max(20, cell * 0.38) / 2);
       ctx.fill();
-      ctx.fillStyle = cur === 12 || cur === 13 || cur === 14 ? '#fff' : (isDark() ? '#fff4ec' : '#2b2350');
+      ctx.fillStyle = cur === 12 || cur === 13 || cur === 14 ? '#fff' : (isDark() ? '#fff6e3' : '#173a33');
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(label, bx + tw / 2, by + Math.max(20, cell * 0.38) / 2 + 1);
     }
@@ -656,6 +730,7 @@
   /* ---------- HUD / menu ---------- */
   function updateHud() {
     if (!G) return;
+    els.modeName.textContent = MODES[mode].label;
     els.stars.textContent = G.stars;
     els.score.textContent = G.score;
     els.best.textContent = Math.max(bestOf(mode), G.score);
@@ -703,6 +778,7 @@
       return;
     }
     if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (e.key === 'Escape' && fsElement()) return; // Esc leaves fullscreen, no pause
       if (!G.over) setPaused(!paused);
       return;
     }
@@ -729,7 +805,7 @@
   canvas.addEventListener('pointerdown', function (e) {
     ensureAudio();
     if (!G || paused || G.over) return;
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* synthetic pointer */ }
     pointer = pointerPos(e);
     e.preventDefault();
   });
@@ -770,6 +846,33 @@
     if (paused) { paused = false; startGame(mode); } else toMenu();
   });
   els.ovTertiary.addEventListener('click', function () { toMenu(); });
+
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { els.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) els.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  els.btnFs.addEventListener('click', function () {
+    ensureAudio();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { els.btnFs.classList.add('hidden'); });
+    } catch (err) { els.btnFs.classList.add('hidden'); }
+    els.btnFs.blur();
+  });
 
   window.addEventListener('resize', function () { resize(); if (G && (paused || G.over)) draw(); });
   window.addEventListener('pewplay-theme', function () { if (G) draw(); });
